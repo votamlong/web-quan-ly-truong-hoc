@@ -1,0 +1,23 @@
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE directories
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local environment & secret overrides (never commit API keys!)
+.env
+.env.local
+js/config.local.js
+secrets.json
+
+# Logs & temporary files
+*.log
+tmp/
+temp/
+node_modules/
+dist/

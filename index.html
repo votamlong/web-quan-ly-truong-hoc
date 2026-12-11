@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduCore Portal — Hệ thống Quản lý Học tập & Điều hành Trường học</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@0.395.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body class="min-h-screen bg-slate-100">
+  <div class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
+    <!-- Cột trái: Giới thiệu trường & Cổng thông tin công khai -->
+    <section class="lg:col-span-7 login-hero-bg text-white p-6 sm:p-10 lg:p-14 flex flex-col justify-between relative overflow-hidden">
+      <div class="relative z-10">
+        <!-- Brand Header -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-8">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shadow-lg">
+              <i data-lucide="graduation-cap" class="w-7 h-7 text-sky-300"></i>
+            </div>
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-widest text-sky-300">EduCore Smart School LMS</div>
+              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight" data-school-name>Trường THPT Chuyên EduCore</h1>
+            </div>
+          </div>
+          <span id="portal-academic-year" class="px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-semibold text-blue-100">
+            Năm học 2026 - 2027 • HK1
+          </span>
+        </div>
+
+        <!-- Hero Headline -->
+        <div class="max-w-2xl mb-8">
+          <h2 class="text-2xl sm:text-4xl font-extrabold leading-tight mb-3">
+            Nền tảng Chuyển đổi số Giáo dục & Điều hành Trường học Toàn diện
+          </h2>
+          <p class="text-sm sm:text-base text-blue-100/85 leading-relaxed">
+            Kết nối đồng bộ <strong>Ban Giám Hiệu — Giáo viên — Học sinh — Phụ huynh</strong> trên một hệ thống duy nhất:
+            Thời khóa biểu thông minh, Sổ điểm điện tử, Điểm danh & Nề nếp, Phòng thi trực tuyến chống gian lận và Trợ lý AI soạn đề.
+          </p>
+        </div>
+
+        <!-- Live School Stats -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
+          <div class="p-3.5 rounded-xl bg-white/10 border border-white/15">
+            <div class="text-xs text-blue-200 mb-1">Lớp học</div>
+            <div id="stat-classes" class="text-2xl font-extrabold">4</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white/10 border border-white/15">
+            <div class="text-xs text-blue-200 mb-1">Học sinh</div>
+            <div id="stat-students" class="text-2xl font-extrabold">16</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white/10 border border-white/15">
+            <div class="text-xs text-blue-200 mb-1">Giáo viên</div>
+            <div id="stat-teachers" class="text-2xl font-extrabold">6</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white/10 border border-white/15">
+            <div class="text-xs text-blue-200 mb-1">Đề thi Online</div>
+            <div id="stat-quizzes" class="text-2xl font-extrabold">2</div>
+          </div>
+        </div>
+
+        <!-- Cổng Thông Tin Chung -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-sky-300 flex items-center gap-2">
+              <i data-lucide="megaphone" class="w-4 h-4"></i>
+              Bảng tin công khai toàn trường
+            </h3>
+          </div>
+          <div id="public-announcements" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Footer credits -->
+      <div class="relative z-10 mt-8 pt-5 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs text-blue-200/80">
+        <span>Static Frontend + Serverless Google Sheets API • Tối ưu GitHub Pages & Vercel</span>
+        <span class="font-semibold text-white">v2.0 EdTech Architecture</span>
+      </div>
+    </section>
+
+    <!-- Cột phải: Form Đăng nhập & Quick Demo Accounts -->
+    <section class="lg:col-span-5 p-6 sm:p-10 flex items-center justify-center bg-slate-50">
+      <div class="w-full max-w-md">
+        <div class="flex items-center justify-between mb-5">
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-700">Cổng Đăng Nhập Bảo Mật</span>
+          <span id="login-mode-badge" class="badge bg-amber-100 text-amber-800">Chế độ Demo (LocalStorage)</span>
+        </div>
+
+        <!-- Banner nếu đang có phiên đăng nhập -->
+        <div id="resume-session-banner" class="hidden mb-4 p-3.5 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between gap-3">
+          <div class="text-xs text-blue-900">
+            <div class="font-semibold">Đang đăng nhập:</div>
+            <div id="resume-user-name" class="font-bold"></div>
+          </div>
+          <a href="./dashboard.html" class="btn-primary text-xs py-2 px-3">Vào Dashboard</a>
+        </div>
+
+        <!-- Login Card -->
+        <div class="edu-card p-6 sm:p-8">
+          <div class="mb-6">
+            <h2 class="text-2xl font-extrabold text-slate-900 mb-1">Đăng nhập hệ thống</h2>
+            <p class="text-sm text-slate-500">Tự động phân luồng giao diện theo vai trò tài khoản.</p>
+          </div>
+
+          <div id="login-error" class="hidden mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
+
+          <form id="login-form" class="space-y-4">
+            <div>
+              <label for="username" class="block text-xs font-bold text-slate-700 mb-1.5">Tên đăng nhập</label>
+              <div class="relative">
+                <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="username" type="text" required autocomplete="username" placeholder="VD: admin, gv.lan, hs.an, ph.an"
+                  class="edu-input pl-9" />
+              </div>
+            </div>
+
+            <div>
+              <label for="password" class="block text-xs font-bold text-slate-700 mb-1.5">Mật khẩu</label>
+              <div class="relative">
+                <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="password" type="password" required autocomplete="current-password" placeholder="Nhập mật khẩu (mặc định: 123456)"
+                  class="edu-input pl-9 pr-10" />
+                <button type="button" id="toggle-password" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary w-full py-2.5 text-sm">
+              <i data-lucide="log-in" class="w-4 h-4"></i>
+              Đăng nhập ngay
+            </button>
+          </form>
+
+          <!-- Divider -->
+          <div class="relative my-6">
+            <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
+            <div class="relative flex justify-center text-xs">
+              <span class="px-3 bg-white text-slate-500 font-semibold">Đăng nhập nhanh 1 chạm (4 Vai trò Demo)</span>
+            </div>
+          </div>
+
+          <!-- 4 Role Quick Login Buttons -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" data-demo-login data-demo-user="admin" data-demo-pass="123456"
+              class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/70 transition text-left">
+              <div class="w-9 h-9 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-800 truncate">Ban Giám Hiệu</div>
+                <div class="text-[11px] text-slate-500 truncate">admin / 123456</div>
+              </div>
+            </button>
+
+            <button type="button" data-demo-login data-demo-user="gv.lan" data-demo-pass="123456"
+              class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:border-sky-400 hover:bg-sky-50/70 transition text-left">
+              <div class="w-9 h-9 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+                <i data-lucide="book-open-check" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-800 truncate">Giáo viên (Toán)</div>
+                <div class="text-[11px] text-slate-500 truncate">gv.lan / 123456</div>
+              </div>
+            </button>
+
+            <button type="button" data-demo-login data-demo-user="hs.an" data-demo-pass="123456"
+              class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/70 transition text-left">
+              <div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                <i data-lucide="user-round" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-800 truncate">Học sinh (10A1)</div>
+                <div class="text-[11px] text-slate-500 truncate">hs.an / 123456</div>
+              </div>
+            </button>
+
+            <button type="button" data-demo-login data-demo-user="ph.an" data-demo-pass="123456"
+              class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:border-purple-400 hover:bg-purple-50/70 transition text-left">
+              <div class="w-9 h-9 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+                <i data-lucide="users" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-800 truncate">Phụ huynh</div>
+                <div class="text-[11px] text-slate-500 truncate">ph.an / 123456</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <p class="text-center text-xs text-slate-400 mt-5">
+          Không cần cài đặt server — Dữ liệu tự động lưu trên trình duyệt hoặc đồng bộ Google Sheets.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="./js/auth.js"></script>
+</body>
+</html>
