@@ -10,14 +10,28 @@ import { STORAGE_KEYS } from './config.js';
 export const DEFAULT_AI_CONFIG = {
   provider: 'gemini', // 'gemini' | 'openai'
   apiKey: '',
-  geminiModel: 'gemini-2.0-flash',
+  geminiModel: 'gemini-3.8-flash',
   openaiModel: 'gpt-4o-mini'
 };
+
+const DEPRECATED_GEMINI_MODELS = new Set([
+  'gemini-1.5-flash',
+  'gemini-1.5-pro',
+  'gemini-2.0-flash',
+  'gemini-2.0-flash-001',
+  'gemini-2.0-flash-exp',
+  'gemini-2.0-flash-lite'
+]);
 
 export function getAIConfig() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.AI_CONFIG) || '{}');
-    return { ...DEFAULT_AI_CONFIG, ...saved };
+    const merged = { ...DEFAULT_AI_CONFIG, ...saved };
+    if (DEPRECATED_GEMINI_MODELS.has(String(merged.geminiModel || '').trim())) {
+      merged.geminiModel = DEFAULT_AI_CONFIG.geminiModel;
+      localStorage.setItem(STORAGE_KEYS.AI_CONFIG, JSON.stringify(merged));
+    }
+    return merged;
   } catch {
     return { ...DEFAULT_AI_CONFIG };
   }
@@ -77,9 +91,9 @@ function extractQuestionsJSON(rawText) {
   });
 }
 
-async function callGeminiAPI(config, prompt) {
-  const model = config.geminiModel || 'gemini-2.0-flash';
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(config.apiKey)}`;
+async function requestGeminiModel(apiKey, model, prompt) {
+  const cleanModel = String(model || DEFAULT_AI_CONFIG.geminiModel).replace(/^models\//, '').trim();
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
   const res = await fetch(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -92,10 +106,33 @@ async function callGeminiAPI(config, prompt) {
     })
   });
   const data = await res.json();
-  if (!res.ok) {
-    throw new Error(data?.error?.message || `Lỗi Google Gemini API (HTTP ${res.status})`);
+  return { ok: res.ok, status: res.status, data, model: cleanModel };
+}
+
+async function callGeminiAPI(config, prompt) {
+  const initialModel = config.geminiModel || DEFAULT_AI_CONFIG.geminiModel;
+  let result = await requestGeminiModel(config.apiKey, initialModel, prompt);
+
+  // Tự động nâng cấp nếu Google thông báo model cũ ngừng hỗ trợ và gợi ý model mới
+  if (!result.ok) {
+    const errMsg = result.data?.error?.message || '';
+    const suggestedMatch = errMsg.match(/use\s+models\/([a-zA-Z0-9._-]+)/i);
+    const fallbackModel = suggestedMatch ? suggestedMatch[1] : (initialModel !== DEFAULT_AI_CONFIG.geminiModel ? DEFAULT_AI_CONFIG.geminiModel : null);
+
+    if (fallbackModel && fallbackModel !== result.model && /no longer available|not found|deprecated/i.test(errMsg)) {
+      const retry = await requestGeminiModel(config.apiKey, fallbackModel, prompt);
+      if (retry.ok) {
+        saveAIConfig({ geminiModel: fallbackModel });
+        result = retry;
+      } else {
+        throw new Error(retry.data?.error?.message || `Lỗi Google Gemini API (HTTP ${retry.status})`);
+      }
+    } else {
+      throw new Error(errMsg || `Lỗi Google Gemini API (HTTP ${result.status})`);
+    }
   }
-  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+  const text = result.data?.candidates?.[0]?.content?.parts?.[0]?.text;
   if (!text) throw new Error('Gemini API không trả về nội dung.');
   return extractQuestionsJSON(text);
 }
