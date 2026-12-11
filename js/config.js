@@ -22,7 +22,7 @@ export const DEFAULT_CONFIG = {
    * Để trống ('') để hệ thống tự chạy ở Chế độ Demo / LocalStorage Fallback ngay lập tức.
    * Người dùng cũng có thể dán trực tiếp trong mục Cài đặt trên giao diện web.
    */
-  GOOGLE_APPS_SCRIPT_URL: '',
+  GOOGLE_APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycb.../exec',
 
   /**
    * Tùy chọn Adapter Supabase (tùy chọn nâng cao nếu trường muốn chuyển sang Supabase)
