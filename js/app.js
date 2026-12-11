@@ -24,10 +24,13 @@ let currentUser = null;
 let activeModule = 'overview';
 let activeCharts = [];
 
+const GRADE_LEVELS = [6, 7, 8, 9, 10, 11, 12];
+
 const viewState = {
   academicTab: 'students',
   studentClassFilter: 'ALL',
   studentSearch: '',
+  classGradeFilter: 'ALL',
 
   timetableTab: 'grid', // 'grid' | 'logs'
   timetableViewBy: 'class', // 'class' | 'teacher'
@@ -951,14 +954,24 @@ function renderAcademic() {
       });
     });
   } else if (viewState.academicTab === 'classes') {
+    const filteredClasses = [...db.classes]
+      .filter(c => viewState.classGradeFilter === 'ALL' || Number(c.gradeLevel) === Number(viewState.classGradeFilter))
+      .sort((a, b) => Number(a.gradeLevel) - Number(b.gradeLevel) || String(a.name).localeCompare(String(b.name)));
+
     body.innerHTML = `
       <div class="edu-card p-5 space-y-4">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-extrabold text-slate-800">Danh sách Khối & Lớp học</h3>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h3 class="text-sm font-extrabold text-slate-800">Danh sách Khối & Lớp học (Khối 6 - 12)</h3>
+            <select id="class-grade-filter" class="edu-select w-36">
+              <option value="ALL">Tất cả khối</option>
+              ${GRADE_LEVELS.map(g => `<option value="${g}" ${String(viewState.classGradeFilter) === String(g) ? 'selected' : ''}>Khối ${g}</option>`).join('')}
+            </select>
+          </div>
           ${isAdmin ? `<button type="button" id="btn-add-class" class="btn-primary text-xs"><i data-lucide="plus" class="w-4 h-4"></i> Thêm lớp mới</button>` : ''}
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-          ${db.classes.map(c => {
+          ${filteredClasses.map(c => {
             const count = db.students.filter(s => s.classId === c.id).length;
             return `
               <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2">
@@ -973,17 +986,28 @@ function renderAcademic() {
                   <div class="text-slate-500 italic">${esc(c.note || '')}</div>
                 </div>
                 ${isAdmin ? `
-                  <div class="pt-2 border-t border-slate-200 flex justify-end gap-2">
+                  <div class="pt-2 border-t border-slate-200 flex justify-end gap-3">
+                    <button type="button" data-edit-class="${esc(c.id)}" class="text-xs font-bold text-blue-600 hover:underline">Sửa</button>
                     <button type="button" data-del-class="${esc(c.id)}" class="text-xs font-bold text-rose-600 hover:underline">Xóa lớp</button>
                   </div>
                 ` : ''}
               </div>
             `;
-          }).join('')}
+          }).join('') || `<div class="col-span-full text-center py-8 text-xs text-slate-400">Chưa có lớp học nào thuộc khối đã chọn.</div>`}
         </div>
       </div>
     `;
-    document.getElementById('btn-add-class')?.addEventListener('click', openClassModal);
+    document.getElementById('class-grade-filter')?.addEventListener('change', e => {
+      viewState.classGradeFilter = e.target.value;
+      renderAcademic();
+    });
+    document.getElementById('btn-add-class')?.addEventListener('click', () => openClassModal(null));
+    body.querySelectorAll('[data-edit-class]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cls = db.classes.find(x => x.id === btn.getAttribute('data-edit-class'));
+        if (cls) openClassModal(cls);
+      });
+    });
     body.querySelectorAll('[data-del-class]').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-del-class');
@@ -1169,67 +1193,83 @@ function openStudentModal(student) {
   });
 }
 
-function openClassModal() {
+function openClassModal(cls = null) {
   const db = apiService.getDB();
+  const isEdit = Boolean(cls);
+  const selectedGrade = Number(cls?.gradeLevel || (viewState.classGradeFilter !== 'ALL' ? viewState.classGradeFilter : 6));
   openModal({
-    title: 'Tạo Lớp học mới',
+    title: isEdit ? `Cập nhật Lớp ${cls.name}` : 'Tạo Lớp học mới (Khối 6 - 12)',
     bodyHtml: `
       <form id="form-class" class="space-y-3">
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Tên lớp *</label>
-            <input name="name" required placeholder="VD: 11A2" class="edu-input" />
+            <input name="name" id="cls-name-inp" required ${isEdit ? 'readonly' : ''} value="${esc(cls?.name || '')}" placeholder="VD: 6A1, 9A2, 10A1" class="edu-input" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Khối</label>
-            <select name="gradeLevel" class="edu-select">
-              <option value="10">Khối 10</option>
-              <option value="11">Khối 11</option>
-              <option value="12">Khối 12</option>
+            <select name="gradeLevel" id="cls-grade-sel" class="edu-select">
+              ${GRADE_LEVELS.map(g => `<option value="${g}" ${selectedGrade === g ? 'selected' : ''}>Khối ${g}</option>`).join('')}
             </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Sĩ số tối đa</label>
+            <input name="capacity" type="number" min="10" max="60" value="${Number(cls?.capacity || 40)}" class="edu-input" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">GV Chủ nhiệm</label>
             <select name="homeroomTeacherId" class="edu-select">
-              ${db.teachers.map(t => `<option value="${esc(t.id)}">${esc(t.fullName)}</option>`).join('')}
+              ${db.teachers.map(t => `<option value="${esc(t.id)}" ${cls?.homeroomTeacherId === t.id ? 'selected' : ''}>${esc(t.fullName)}</option>`).join('')}
             </select>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Phòng học</label>
             <select name="roomId" class="edu-select">
-              ${db.rooms.map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')}
+              ${db.rooms.map(r => `<option value="${esc(r.id)}" ${cls?.roomId === r.id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}
             </select>
           </div>
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Ghi chú lớp</label>
-          <input name="note" placeholder="VD: Lớp định hướng Tự nhiên" class="edu-input" />
+          <input name="note" value="${esc(cls?.note || '')}" placeholder="VD: Lớp mũi nhọn / Lớp chọn..." class="edu-input" />
         </div>
         <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
           <button type="button" id="cancel-cls" class="btn-secondary text-xs">Hủy</button>
-          <button type="submit" class="btn-primary text-xs">Tạo lớp</button>
+          <button type="submit" class="btn-primary text-xs">${isEdit ? 'Lưu thay đổi' : 'Tạo lớp'}</button>
         </div>
       </form>
     `
   });
+
+  // Tự động chọn Khối tương ứng khi gõ tên lớp (VD: "6A1" -> Khối 6, "9B" -> Khối 9, "11A2" -> Khối 11)
+  if (!isEdit) {
+    document.getElementById('cls-name-inp')?.addEventListener('input', e => {
+      const m = e.target.value.trim().match(/^(1[0-2]|[6-9])/);
+      if (m) {
+        const sel = document.getElementById('cls-grade-sel');
+        if (sel) sel.value = m[1];
+      }
+    });
+  }
+
   document.getElementById('cancel-cls')?.addEventListener('click', closeModal);
   document.getElementById('form-class')?.addEventListener('submit', async e => {
     e.preventDefault();
     const fd = new FormData(e.target);
     const name = fd.get('name').trim().toUpperCase();
     await apiService.upsert('classes', {
-      id: name,
+      id: isEdit ? cls.id : name,
       name,
       gradeLevel: Number(fd.get('gradeLevel')),
       homeroomTeacherId: fd.get('homeroomTeacherId'),
       roomId: fd.get('roomId'),
-      capacity: 40,
+      capacity: Number(fd.get('capacity') || 40),
       note: fd.get('note').trim()
     });
     closeModal();
-    showToast(`Đã tạo lớp ${name}!`, 'success');
+    showToast(isEdit ? `Đã cập nhật lớp ${name}!` : `Đã tạo lớp ${name} (Khối ${fd.get('gradeLevel')})!`, 'success');
     renderAcademic();
   });
 }
@@ -1361,8 +1401,18 @@ function detectTimetableConflicts(allSlots, candidate, ignoreId = null) {
   return conflicts;
 }
 
+function ensureValidClassSelection(db) {
+  const classes = db.classes || [];
+  if (!classes.length) return;
+  const ids = new Set(classes.map(c => c.id));
+  if (!ids.has(viewState.timetableClassId)) viewState.timetableClassId = classes[0].id;
+  if (!ids.has(viewState.attClassId)) viewState.attClassId = classes[0].id;
+  if (!ids.has(viewState.gradeClassId)) viewState.gradeClassId = classes[0].id;
+}
+
 function renderTimetable() {
   const db = apiService.getDB();
+  ensureValidClassSelection(db);
   const cfg = getAppConfig();
   const main = document.getElementById('main-content');
   const isAdmin = currentUser.role === 'admin';
@@ -1809,6 +1859,7 @@ function openTeachingLogModal() {
 // ============================================================================
 function renderAttendance() {
   const db = apiService.getDB();
+  ensureValidClassSelection(db);
   const main = document.getElementById('main-content');
   const isStaff = currentUser.role === 'admin' || currentUser.role === 'teacher';
 
@@ -2222,6 +2273,7 @@ function getGradeLockKey(classId, subjectId, semester) {
 
 function renderGradebook() {
   const db = apiService.getDB();
+  ensureValidClassSelection(db);
   const main = document.getElementById('main-content');
   const isAdmin = currentUser.role === 'admin';
   const isStaff = isAdmin || currentUser.role === 'teacher';
