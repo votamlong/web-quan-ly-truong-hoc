@@ -1,1 +1,594 @@
+/* ============================================================================
+ * EduCore Portal - Modern EdTech Dashboard Stylesheet
+ * Responsive (PC, Classroom TV, Tablet, Mobile) + Print Optimized
+ * ============================================================================ */
 
+:root {
+  --edu-primary: #1d4ed8;
+  --edu-primary-dark: #1e3a8a;
+  --edu-primary-light: #eff6ff;
+  --edu-accent: #0ea5e9;
+  --edu-success: #059669;
+  --edu-warning: #d97706;
+  --edu-danger: #dc2626;
+  --edu-bg: #f1f5f9;
+  --edu-surface: #ffffff;
+  --edu-border: #e2e8f0;
+  --edu-text: #0f172a;
+  --edu-muted: #64748b;
+  --sidebar-width: 272px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+body {
+  background-color: var(--edu-bg);
+  color: var(--edu-text);
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Sidebar Navigation */
+.sidebar {
+  width: var(--sidebar-width);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.95rem;
+  border-radius: 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #475569;
+  transition: all 0.18s ease;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  border: 1px solid transparent;
+  background: transparent;
+}
+
+.nav-item:hover {
+  background-color: #f1f5f9;
+  color: #1e293b;
+}
+
+.nav-item.active {
+  background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+  font-weight: 600;
+}
+
+.nav-item.active i,
+.nav-item.active svg {
+  color: #ffffff;
+}
+
+/* Cards & Glass effects */
+.edu-card {
+  background: var(--edu-surface);
+  border: 1px solid var(--edu-border);
+  border-radius: 1rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.edu-card-hover:hover {
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.07), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+}
+
+/* Tab Pills */
+.tab-btn {
+  padding: 0.55rem 1.1rem;
+  border-radius: 0.65rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #64748b;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.tab-btn:hover {
+  color: #1e293b;
+  background: #e2e8f0;
+}
+
+.tab-btn.active {
+  background: #1d4ed8;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(29, 78, 216, 0.28);
+}
+
+/* Form Controls */
+.edu-input,
+.edu-select,
+.edu-textarea {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.65rem;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.875rem;
+  background-color: #ffffff;
+  color: #0f172a;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.edu-input:focus,
+.edu-select:focus,
+.edu-textarea:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.edu-input:disabled,
+.edu-select:disabled {
+  background-color: #f1f5f9;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+/* Score input in Gradebook */
+.grade-input {
+  width: 56px;
+  text-align: center;
+  padding: 0.3rem 0.25rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.45rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: #fff;
+  transition: all 0.15s ease;
+}
+
+.grade-input:focus {
+  outline: none;
+  border-color: #2563eb;
+  background: #eff6ff;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+}
+
+.grade-input:disabled {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  color: #475569;
+  cursor: not-allowed;
+}
+
+/* Buttons */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1.05rem;
+  border-radius: 0.65rem;
+  background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.22);
+}
+
+.btn-primary:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1rem;
+  border-radius: 0.65rem;
+  background: #ffffff;
+  color: #334155;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border: 1px solid #cbd5e1;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-secondary:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.btn-success {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1rem;
+  border-radius: 0.65rem;
+  background: #059669;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-success:hover {
+  background: #047857;
+}
+
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1rem;
+  border-radius: 0.65rem;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-danger:hover {
+  background: #b91c1c;
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Tables */
+.edu-table-wrap {
+  overflow-x: auto;
+  border-radius: 0.75rem;
+  border: 1px solid #e2e8f0;
+}
+
+.edu-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.edu-table thead th {
+  background: #f8fafc;
+  color: #475569;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.edu-table tbody td {
+  padding: 0.72rem 0.9rem;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+}
+
+.edu-table tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+/* Timetable Grid */
+.timetable-cell {
+  min-width: 145px;
+  min-height: 76px;
+  vertical-align: top;
+  padding: 0.45rem !important;
+  border: 1px solid #e2e8f0 !important;
+}
+
+.timetable-slot {
+  border-radius: 0.6rem;
+  padding: 0.45rem 0.55rem;
+  border-left: 3.5px solid #2563eb;
+  background: #eff6ff;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.timetable-slot:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(37, 99, 235, 0.15);
+}
+
+.timetable-slot.conflict {
+  border-left-color: #dc2626;
+  background: #fef2f2;
+}
+
+/* Toast Notifications */
+#toast-container {
+  position: fixed;
+  top: 1.15rem;
+  right: 1.15rem;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  max-width: 390px;
+  pointer-events: none;
+}
+
+.toast-item {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.85rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.16);
+  animation: toastSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  font-size: 0.875rem;
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(28px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.toast-fade-out {
+  opacity: 0;
+  transform: translateX(24px);
+  transition: all 0.25s ease;
+}
+
+/* Modal Backdrop & Dialog */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(3px);
+  z-index: 8000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  animation: fadeIn 0.18s ease;
+}
+
+.modal-box {
+  background: #ffffff;
+  border-radius: 1.1rem;
+  width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.28);
+  animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Online Exam Proctor Overlay */
+.exam-overlay {
+  position: fixed;
+  inset: 0;
+  background: #f8fafc;
+  z-index: 9000;
+  overflow-y: auto;
+  user-select: none;
+}
+
+.exam-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 0.8rem;
+  background: #ffffff;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.exam-option:hover {
+  border-color: #93c5fd;
+  background: #f8fafc;
+}
+
+.exam-option.selected {
+  border-color: #2563eb;
+  background: #eff6ff;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+}
+
+/* Attendance Status Pills */
+.att-pill {
+  padding: 0.32rem 0.65rem;
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.att-pill.active-present {
+  background: #d1fae5;
+  border-color: #10b981;
+  color: #065f46;
+}
+.att-pill.active-excused {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #92400e;
+}
+.att-pill.active-unexcused {
+  background: #fee2e2;
+  border-color: #ef4444;
+  color: #991b1b;
+}
+.att-pill.active-late {
+  background: #e0f2fe;
+  border-color: #0284c7;
+  color: #075985;
+}
+
+/* Classroom TV Large Display Readability */
+@media (min-width: 1600px) {
+  html {
+    font-size: 17px;
+  }
+}
+
+/* Login Hero Gradient */
+.login-hero-bg {
+  background: radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.25), transparent 45%),
+              radial-gradient(circle at 85% 80%, rgba(59, 130, 246, 0.3), transparent 50%),
+              linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #1d4ed8 100%);
+}
+
+/* Print Styling for Gradebooks, Timetables, and Reports */
+.print-header {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: landscape;
+    margin: 12mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 11pt !important;
+  }
+
+  .no-print,
+  aside,
+  header,
+  #mobile-sidebar-backdrop,
+  #toast-container,
+  .btn-primary,
+  .btn-secondary,
+  .btn-success,
+  .btn-danger,
+  .tab-bar {
+    display: none !important;
+  }
+
+  main {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .print-header {
+    display: block !important;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #0f172a;
+  }
+
+  .edu-card {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
+  .edu-table-wrap {
+    overflow: visible !important;
+    border: 1px solid #334155 !important;
+  }
+
+  .edu-table th,
+  .edu-table td {
+    border: 1px solid #64748b !important;
+    padding: 5px 6px !important;
+    color: #000 !important;
+  }
+
+  .grade-input {
+    border: none !important;
+    background: transparent !important;
+    width: auto !important;
+    padding: 0 !important;
+    font-weight: 600 !important;
+    color: #000 !important;
+  }
+
+  .timetable-slot {
+    background: #f8fafc !important;
+    border: 1px solid #94a3b8 !important;
+    border-left: 3px solid #1e3a8a !important;
+    break-inside: avoid;
+  }
+}
