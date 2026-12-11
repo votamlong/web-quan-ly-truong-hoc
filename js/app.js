@@ -3157,7 +3157,7 @@ function renderAIQuizStudio(body) {
     saveAIConfig({
       provider,
       apiKey,
-      ...(provider === 'openai' ? { openaiModel: model || 'gpt-4o-mini' } : { geminiModel: model || 'gemini-2.0-flash' })
+      ...(provider === 'openai' ? { openaiModel: model || 'gpt-4o-mini' } : { geminiModel: model || 'gemini-3.8-flash' })
     });
     showToast('Đã lưu API Key an toàn vào trình duyệt của bạn!', 'success');
     renderLMS();
